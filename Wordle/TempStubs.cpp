@@ -1,9 +1,7 @@
-// ============================================================================
-// TempStubs.cpp (TEMPORARY PLACEHOLDER FILE)
-// ============================================================================
+
 // Purpose: Prevents linker errors while waiting for Mo5tar, Nour, Ismail, and
 // Ali to finish their .cpp files.
-//
+
 // How to use:
 // - As each teammate finishes their .cpp file and you add it to Visual Studio,
 //   DELETE their section from this file.
@@ -15,6 +13,8 @@
 #include "MaxHeap.h"
 #include "AVLTree.h"
 
+using namespace std;
+
 // ============================================================================
 // 1. MO5TAR'S STUB (Delete once HashTable.cpp is added)
 // ============================================================================
@@ -22,21 +22,21 @@ HashTable::HashTable(int size) : buckets(nullptr), tableSize(size), wordCount(0)
 
 HashTable::~HashTable() {}
 
-void HashTable::insert(const std::string& word) {
+void HashTable::insert(const string& word) {
     // Stub: increment count so loadDictionary() tracks inserted words
     wordCount++;
 }
 
-bool HashTable::contains(const std::string& word) const {
+bool HashTable::contains(const string& word) const {
     // Stub: return false during loadDictionary() so words aren't skipped as duplicates,
     // or change to 'return true;' temporarily when testing guesses in playRound()
     return false;
 }
 
-std::array<TileColor, WORD_LENGTH> HashTable::evaluateGuess(
-    const std::string& guess,
-    const std::string& secretWord) const {
-    std::array<TileColor, WORD_LENGTH> dummyColors;
+array<TileColor, WORD_LENGTH> HashTable::evaluateGuess(
+    const string& guess,
+    const string& secretWord) const {
+    array<TileColor, WORD_LENGTH> dummyColors;
     dummyColors.fill(TileColor::GRAY);
     return dummyColors;
 }
@@ -56,9 +56,9 @@ Trie::Trie() : root(nullptr) {}
 
 Trie::~Trie() {}
 
-void Trie::insert(const std::string& word) {}
+void Trie::insert(const string& word) {}
 
-std::vector<std::string> Trie::getMatchingWords(const ClueState& clues) const {
+vector<string> Trie::getMatchingWords(const ClueState& clues) const {
     return {};
 }
 
@@ -94,8 +94,8 @@ void MaxHeap::clear() {
     heap.clear();
 }
 
-std::vector<std::string> MaxHeap::getTopHints(
-    const std::vector<std::string>& validWords,
+vector<string> MaxHeap::getTopHints(
+    const vector<string>& validWords,
     int k) {
     return {};
 }
@@ -107,19 +107,19 @@ AVLTree::AVLTree() : root(nullptr) {}
 
 AVLTree::~AVLTree() {}
 
-void AVLTree::insertOrUpdate(const std::string& username, int score) {}
+void AVLTree::insertOrUpdate(const string& username, int score) {}
 
-std::vector<PlayerRecord> AVLTree::getTopK(int k) const {
+vector<PlayerRecord> AVLTree::getTopK(int k) const {
     return {};
 }
 
 void AVLTree::printTop10() const {}
 
-int AVLTree::getPlayerRank(const std::string& username) const {
+int AVLTree::getPlayerRank(const string& username) const {
     return -1;
 }
 
-std::vector<PlayerRecord> AVLTree::getAllPlayers() const {
+vector<PlayerRecord> AVLTree::getAllPlayers() const {
     return {};
 }
 

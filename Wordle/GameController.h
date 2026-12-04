@@ -1,5 +1,6 @@
 #pragma once
-
+//el file dal el lamem kolo
+using namespace std;
 #include <string>
 #include <vector>
 
@@ -11,62 +12,59 @@
 
 class GameController {
 private:
-    // 4 Core Data Structures
-    HashTable dictionary;
-    Trie hintTrie;
-    MaxHeap hintHeap;
-    AVLTree leaderboard;
+    // el 2rb3a DS bnst5dmhom
+    HashTable dictionary; //mo5tar
+    Trie hintTrie; //nour
+    MaxHeap hintHeap; //ismail
+    AVLTree leaderboard;//ali
 
-    // Word list kept for O(1) random secret word selection
-    std::vector<std::string> wordList;
+    // selects random word in O(1)
+    vector<string> wordList;
 
     // File Paths
-    std::string wordsFilePath;
-    std::string leaderboardFilePath;
+    string wordsFilePath;
+    string leaderboardFilePath;
 
-    // Active Session & Round State
-    std::string currentUsername;
-    std::string secretWord;
-    std::vector<GuessRow> board;
+    // Round state
+    string currentUsername;
+    string secretWord;
+    vector<GuessRow> board;
     ClueState currentClues;
     GameStatus status;
     int hintsUsed;
 
-    // --- File Manager Helpers ---
-    bool loadDictionary();
-    bool loadLeaderboard();
+    bool loadDictionary(); 
+    bool loadLeaderboard(); 
     bool saveLeaderboard() const;
 
-    // --- Round Management ---
     void resetRound();
-    std::string pickRandomWord() const;
+    string pickRandomWord() const;
     void playRound();
-    void handleGuess(const std::string& guess);
+    void handleGuess(const string& guess);
     void handleHintRequest();
     void finishRound();
 
-    // --- Clue & Score Logic ---
-    void updateClues(const std::string& guess,
-                     const std::array<TileColor, WORD_LENGTH>& colors);
+    void updateClues(const string& guess,
+        const array<TileColor, WORD_LENGTH>& colors);
     int calculateScore(int attemptsUsed, int hintsCount) const;
 
-    // --- Input Validation Helpers ---
-    std::string normalizeInput(const std::string& raw) const;
-    bool isValidWordFormat(const std::string& word) const;
+  
+    string normalizeInput(const string& raw) const;
+    bool isValidWordFormat(const string& word) const;
     void promptUsername();
 
-    // --- Console UI / Rendering ---
+    // for console
     void clearScreen() const;
     void drawMainMenu() const;
     void drawBoard() const;
     void printColoredTile(char ch, TileColor color) const;
-    void drawHints(const std::vector<std::string>& hints) const;
+    void drawHints(const vector<string>& hints) const;
     void showLeaderboard() const;
     void showPlayerRank() const;
 
 public:
-    GameController(const std::string& wordsFile = "words.txt",
-                   const std::string& leaderboardFile = "leaderboard.txt");
+    GameController(const string& wordsFile = "words.txt",
+        const string& leaderboardFile = "leaderboard.txt");
     ~GameController();
 
     // Loads words.txt and leaderboard.txt into all data structures
