@@ -3,46 +3,46 @@
 #include <array>
 #include <string>
 
-// Global Constants
-constexpr int WORD_LENGTH = 5;
-constexpr int MAX_ATTEMPTS = 6;
-constexpr int ALPHABET_SIZE = 26;
-constexpr int TOP_HINTS_COUNT = 5;
-constexpr int TOP_LEADERBOARD_COUNT = 10;
+using namespace std;
 
-// Tile Colors
+//Constants 
+const int WORD_LENGTH = 5;
+const int MAX_ATTEMPTS = 6;
+const int ALPHABET_SIZE = 26;
+const int TOP_HINTS_COUNT = 5;
+const int TOP_LEADERBOARD_COUNT = 10;
+
 enum class TileColor {
     EMPTY,
-    GRAY,    // Not in word (or extra duplicate)
-    YELLOW,  // In word, wrong spot
-    GREEN    // In word, exact spot
+    GRAY,    
+    YELLOW,  
+    GREEN    
 };
 
-// One row on the 6x5 board
-struct GuessRow {
-    std::string word;
-    std::array<TileColor, WORD_LENGTH> colors;
+struct GuessRow { //single row
+   string word;
+   array<TileColor, WORD_LENGTH> colors; //array that holds length 5 and has a color.
 
-    GuessRow() : word("") {
+    GuessRow() : word("") { //def constructor which makes row empty color
         colors.fill(TileColor::EMPTY);
     }
 
-    GuessRow(const std::string& w, const std::array<TileColor, WORD_LENGTH>& c)
+    GuessRow(const string& w, const array<TileColor, WORD_LENGTH>& c) //parametrized with user guees
         : word(w), colors(c) {}
 };
 
-// Accumulated clues passed to Nour's Trie
+// clues passed to trie(nour)
 struct ClueState {
-    std::array<char, WORD_LENGTH> fixedPos;
-    bool forbiddenPos[WORD_LENGTH][ALPHABET_SIZE];
-    std::array<int, ALPHABET_SIZE> minCount;
-    std::array<int, ALPHABET_SIZE> maxCount;
+    array<char, WORD_LENGTH> fixedPos; //tracks green letters
+    bool forbiddenPos[WORD_LENGTH][ALPHABET_SIZE]; //2d boolean grid tracking which letter is banned at what postion
+    array<int, ALPHABET_SIZE> minCount; //the least amount of times a letter appears
+    array<int, ALPHABET_SIZE> maxCount; //the maximum amount of times a letter appears
 
     ClueState() {
-        reset();
+        reset(); //ensures no garbage and unitnizalized values exist on creation.
     }
 
-    void reset() {
+    void reset() { //resets everythingg
         fixedPos.fill('\0');
         for (int i = 0; i < WORD_LENGTH; ++i) {
             for (int c = 0; c < ALPHABET_SIZE; ++c) {
@@ -54,22 +54,22 @@ struct ClueState {
     }
 };
 
-// Word + score item for Ismail's Max-Heap
+// Word and score item for ismail
 struct ScoredWord {
-    std::string word;
-    double score;
+    string word; //stores words sent by nour's tree
+    double score;//gives it a score based on letter freq (more distinct is better cuz it eliminates more letters)
 
-    ScoredWord() : word(""), score(0.0) {}
-    ScoredWord(const std::string& w, double s) : word(w), score(s) {}
+    ScoredWord() : word(""), score(0.0) {} //def empty construct
+    ScoredWord(const string& w, double s) : word(w), score(s) {} //parametrized
 };
 
-// Player entry for Ali's AVL Tree & leaderboard.txt
+// for ali avl leaderboardd
 struct PlayerRecord {
-    std::string username;
+   string username;
     int score;
 
     PlayerRecord() : username(""), score(0) {}
-    PlayerRecord(const std::string& name, int pts) : username(name), score(pts) {}
+    PlayerRecord(const string& name, int pts) : username(name), score(pts) {}
 };
 
 enum class GameStatus {

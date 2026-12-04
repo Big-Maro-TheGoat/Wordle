@@ -1,23 +1,24 @@
 #include "GameController.h"
-
+//el file da byrbt kolo m3 b3d w bynade all of our DS 
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 
-// ============================================================================
-// Constructor & Destructor
-// ============================================================================
-GameController::GameController(const std::string& wordsFile,
-                               const std::string& leaderboardFile)
-    : wordsFilePath(wordsFile),
-      leaderboardFilePath(leaderboardFile),
-      currentUsername("Player"),
-      secretWord(""),
-      status(GameStatus::PLAYING),
-      hintsUsed(0) {}
+using namespace std;
 
+//constructor
+GameController::GameController(const string& wordsFile,
+    const string& leaderboardFile)
+    : wordsFilePath(wordsFile),
+    leaderboardFilePath(leaderboardFile),
+    currentUsername("Player"),
+    secretWord(""),
+    status(GameStatus::PLAYING),
+    hintsUsed(0) {
+}
+//deconstructor
 GameController::~GameController() {
     // Nothing dynamic to delete here (each DS cleans up its own memory)
 }
@@ -38,7 +39,7 @@ void GameController::run() {
     // 1. Call promptUsername() so the player sets their name first.
     // 2. Start a while loop that keeps running until the user picks Exit:
     //    - Call drawMainMenu()
-    //    - Read user input with std::getline(std::cin, choice)
+    //    - Read user input with getline(cin, choice)
     //    - Option 1: call playRound()
     //    - Option 2: call showLeaderboard()
     //    - Option 3: call showPlayerRank()
@@ -51,9 +52,9 @@ void GameController::run() {
 // ============================================================================
 bool GameController::loadDictionary() {
     // TODO:
-    // 1. Open wordsFilePath using std::ifstream. If !file.is_open(), return false.
+    // 1. Open wordsFilePath using ifstream. If !file.is_open(), return false.
     // 2. Clear wordList, dictionary, and hintTrie before loading.
-    // 3. Read line by line with std::getline:
+    // 3. Read line by line with getline:
     //    - Clean the word using normalizeInput(line)
     //    - Check isValidWordFormat(word) AND !dictionary.contains(word)
     //    - Insert into dictionary.insert(word), hintTrie.insert(word), and wordList.push_back(word)
@@ -63,7 +64,7 @@ bool GameController::loadDictionary() {
 
 bool GameController::loadLeaderboard() {
     // TODO:
-    // 1. Open leaderboardFilePath using std::ifstream.
+    // 1. Open leaderboardFilePath using ifstream.
     //    (If the file doesn't exist yet on first launch, just return true.)
     // 2. Clear leaderboard, then read pairs: while (file >> username >> score)
     //    - Call leaderboard.insertOrUpdate(username, score)
@@ -73,8 +74,8 @@ bool GameController::loadLeaderboard() {
 
 bool GameController::saveLeaderboard() const {
     // TODO:
-    // 1. Open leaderboardFilePath using std::ofstream. If !file.is_open(), return false.
-    // 2. Fetch all players: std::vector<PlayerRecord> players = leaderboard.getAllPlayers();
+    // 1. Open leaderboardFilePath using ofstream. If !file.is_open(), return false.
+    // 2. Fetch all players: vector<PlayerRecord> players = leaderboard.getAllPlayers();
     // 3. Loop through players and write: file << rec.username << " " << rec.score << "\n";
     // 4. Close file and return true.
     return false;
@@ -91,10 +92,10 @@ void GameController::resetRound() {
     // 4. Set status = GameStatus::PLAYING and hintsUsed = 0.
 }
 
-std::string GameController::pickRandomWord() const {
+string GameController::pickRandomWord() const {
     // TODO:
     // 1. If wordList is empty, return "crane" as a fallback.
-    // 2. Generate a random index: int idx = std::rand() % wordList.size();
+    // 2. Generate a random index: int idx = rand() % wordList.size();
     // 3. Return wordList[idx].
     return "";
 }
@@ -104,7 +105,7 @@ void GameController::playRound() {
     // 1. Call resetRound().
     // 2. Loop while (status == GameStatus::PLAYING):
     //    - Call clearScreen() and drawBoard().
-    //    - Read player input with std::getline and normalize it with normalizeInput().
+    //    - Read player input with getline and normalize it with normalizeInput().
     //    - If input == "hint": call handleHintRequest() and continue.
     //    - If !isValidWordFormat(input): show error message and continue.
     //    - If !dictionary.contains(input): tell player word isn't in dictionary and continue.
@@ -112,7 +113,7 @@ void GameController::playRound() {
     // 3. Once loop ends (WON or LOST), call finishRound().
 }
 
-void GameController::handleGuess(const std::string& guess) {
+void GameController::handleGuess(const string& guess) {
     // TODO:
     // 1. Get tile colors from Mo5tar's HashTable:
     //    auto colors = dictionary.evaluateGuess(guess, secretWord);
@@ -126,9 +127,9 @@ void GameController::handleGuess(const std::string& guess) {
 void GameController::handleHintRequest() {
     // TODO:
     // 1. Get matching words from Nour's Trie:
-    //    std::vector<std::string> matches = hintTrie.getMatchingWords(currentClues);
+    //    vector<string> matches = hintTrie.getMatchingWords(currentClues);
     // 2. Get top 5 hints from Ismail's MaxHeap:
-    //    std::vector<std::string> top5 = hintHeap.getTopHints(matches, TOP_HINTS_COUNT);
+    //    vector<string> top5 = hintHeap.getTopHints(matches, TOP_HINTS_COUNT);
     // 3. Increment hintsUsed++.
     // 4. Display hints using drawHints(top5) and pause so the user can read them.
 }
@@ -150,8 +151,8 @@ void GameController::finishRound() {
 // Clue & Score Logic
 // ============================================================================
 void GameController::updateClues(
-    const std::string& guess,
-    const std::array<TileColor, WORD_LENGTH>& colors) {
+    const string& guess,
+    const array<TileColor, WORD_LENGTH>& colors) {
     // TODO:
     // Track duplicate counts within this single guess:
     //   int nonGrayCount[ALPHABET_SIZE] = {0};
@@ -170,29 +171,29 @@ void GameController::updateClues(
     //        hasGray[idx] = true;
     //
     // 2. Loop c from 0 to ALPHABET_SIZE - 1:
-    //    - currentClues.minCount[c] = std::max(currentClues.minCount[c], nonGrayCount[c]);
-    //    - If hasGray[c] is true, lock maxCount[c] = std::min(currentClues.maxCount[c], nonGrayCount[c]);
+    //    - currentClues.minCount[c] = max(currentClues.minCount[c], nonGrayCount[c]);
+    //    - If hasGray[c] is true, lock maxCount[c] = min(currentClues.maxCount[c], nonGrayCount[c]);
 }
 
 int GameController::calculateScore(int attemptsUsed, int hintsCount) const {
     // TODO:
     // Example formula:
     //   int score = (MAX_ATTEMPTS + 1 - attemptsUsed) * 100 - (hintsCount * 25);
-    //   return std::max(50, score);
+    //   return max(50, score);
     return 0;
 }
 
 // ============================================================================
 // Input Validation Helpers
 // ============================================================================
-std::string GameController::normalizeInput(const std::string& raw) const {
+string GameController::normalizeInput(const string& raw) const {
     // TODO:
     // Strip whitespace (' ', '\r', '\n', '\t') and convert every char to lowercase
-    // using std::tolower. Return the cleaned string.
+    // using tolower. Return the cleaned string.
     return "";
 }
 
-bool GameController::isValidWordFormat(const std::string& word) const {
+bool GameController::isValidWordFormat(const string& word) const {
     // TODO:
     // 1. Check word.size() == WORD_LENGTH.
     // 2. Check every char is between 'a' and 'z'.
@@ -236,7 +237,7 @@ void GameController::drawBoard() const {
     // - Else: print 5 empty tiles using printColoredTile(' ', TileColor::EMPTY)
 }
 
-void GameController::drawHints(const std::vector<std::string>& hints) const {
+void GameController::drawHints(const vector<string>& hints) const {
     // TODO:
     // Print each hint word in uppercase (or "No matching words found!" if empty).
 }

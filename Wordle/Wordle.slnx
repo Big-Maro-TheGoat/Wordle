@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Wordle.vcxproj" />
+  <Project Path="Wordle.vcxproj" Id="a0ac854c-e7b0-40ec-9e67-b44fa3f3b841" />
 </Solution>

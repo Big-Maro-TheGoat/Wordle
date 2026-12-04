@@ -3,18 +3,16 @@
 #include <iostream>
 
 #include "GameController.h"
-
+using namespace std;
 int main() {
-    // Seed random number generator for secret word selection
-    std::srand(static_cast<unsigned int>(std::time(nullptr)));
+    
+   srand(time(0));
 
-    GameController game("words.txt", "leaderboard.txt");
-
+    GameController game("words.txt", "leaderboard.txt"); //initilize game using current word and leaderboard
     if (!game.initialize()) {
-        std::cerr << "Error: Failed to load dictionary or initialize game.\n";
+        cerr << "Error: Could not load words.txt" << endl;
         return 1;
     }
-
     game.run();
     return 0;
 }
