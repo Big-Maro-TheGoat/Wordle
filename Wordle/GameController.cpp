@@ -1,5 +1,5 @@
 #include "GameController.h"
-
+//el file da byrbt kolo m3 b3d w bynade all of our DS 
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -8,9 +8,7 @@
 
 using namespace std;
 
-// ============================================================================
-// Constructor & Destructor
-// ============================================================================
+//constructor
 GameController::GameController(const string& wordsFile,
     const string& leaderboardFile)
     : wordsFilePath(wordsFile),
@@ -20,7 +18,7 @@ GameController::GameController(const string& wordsFile,
     status(GameStatus::PLAYING),
     hintsUsed(0) {
 }
-
+//deconstructor
 GameController::~GameController() {
     // Nothing dynamic to delete here (each DS cleans up its own memory)
 }
