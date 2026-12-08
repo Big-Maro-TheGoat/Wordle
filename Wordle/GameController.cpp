@@ -5,123 +5,135 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
-
+#include <chrono>
+#include <thread>//both for sleeping 
 using namespace std;
 
 //constructor
-GameController::GameController(const string& wordsFile,
-    const string& leaderboardFile)
-    : wordsFilePath(wordsFile),
+GameController::GameController(const string& wordsFile,const string& leaderboardFile)
+    :wordsFilePath(wordsFile),
     leaderboardFilePath(leaderboardFile),
-    currentUsername("Player"),
+    currentUsername("Player"), //placeholder untill .run()
     secretWord(""),
     status(GameStatus::PLAYING),
     hintsUsed(0) {
 }
 //deconstructor
 GameController::~GameController() {
-    // Nothing dynamic to delete here (each DS cleans up its own memory)
+    //nothing to delete since each ds does it
 }
-
-// ============================================================================
-// Initialization & Main Menu Loop
-// ============================================================================
+//loads the words and leaderboard if everything works returns true to main
 bool GameController::initialize() {
-    // TODO:
-    // 1. Call loadDictionary(). If it returns false, return false.
-    // 2. Call loadLeaderboard().
-    // 3. Return true.
-    return false;
-}
-
-void GameController::run() {
-    // TODO:
-    // 1. Call promptUsername() so the player sets their name first.
-    // 2. Start a while loop that keeps running until the user picks Exit:
-    //    - Call drawMainMenu()
-    //    - Read user input with getline(cin, choice)
-    //    - Option 1: call playRound()
-    //    - Option 2: call showLeaderboard()
-    //    - Option 3: call showPlayerRank()
-    //    - Option 4: call promptUsername() (switch player)
-    //    - Option 5: call saveLeaderboard() and exit the loop
-}
-
-// ============================================================================
-// File Manager Helpers
-// ============================================================================
-bool GameController::loadDictionary() {
-    // TODO:
-    // 1. Open wordsFilePath using ifstream. If !file.is_open(), return false.
-    // 2. Clear wordList, dictionary, and hintTrie before loading.
-    // 3. Read line by line with getline:
-    //    - Clean the word using normalizeInput(line)
-    //    - Check isValidWordFormat(word) AND !dictionary.contains(word)
-    //    - Insert into dictionary.insert(word), hintTrie.insert(word), and wordList.push_back(word)
-    // 4. Close file and return !wordList.empty().
-    return false;
-}
-
-bool GameController::loadLeaderboard() {
-    // TODO:
-    // 1. Open leaderboardFilePath using ifstream.
-    //    (If the file doesn't exist yet on first launch, just return true.)
-    // 2. Clear leaderboard, then read pairs: while (file >> username >> score)
-    //    - Call leaderboard.insertOrUpdate(username, score)
-    // 3. Close file and return true.
+    if (!loadDictionary()) return false;
+    loadLeaderboard();
     return true;
 }
 
-bool GameController::saveLeaderboard() const {
-    // TODO:
-    // 1. Open leaderboardFilePath using ofstream. If !file.is_open(), return false.
-    // 2. Fetch all players: vector<PlayerRecord> players = leaderboard.getAllPlayers();
-    // 3. Loop through players and write: file << rec.username << " " << rec.score << "\n";
-    // 4. Close file and return true.
-    return false;
+//main menu
+void GameController::run() {
+    promptUsername();
+    bool running = true;
+    string ch;
+    while (running) {
+        drawMainMenu();
+        getline(cin, ch);
+
+        if (ch == "1") playRound();
+        else if (ch == "2") showLeaderboard();
+        else if (ch == "3") showPlayerRank();
+        else if (ch == "4") promptUsername();
+        else if (ch == "5") { 
+            saveLeaderboard();
+            cout << "Thank you for playing GOODBYE!!\n";
+            running = false;
+        }
+        else {
+            cout << "WRONG INPUT!\n";
+            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
+        }
+        
+    }
 }
 
-// ============================================================================
-// Round Management
-// ============================================================================
+bool GameController::loadDictionary() {
+    ifstream file(wordsFilePath);
+    if (!file.is_open()) return false; //so no crash in initilize
+    string line;
+    while (getline(file, line)) {
+      string word=  normalizeInput(line);//this function just makes it lowercase and removes any spaces or hidden chars
+        dictionary.insert(word);
+        hintTrie.insert(word);
+        wordList.push_back(word);
+    }
+    file.close();
+    return true;
+}
+
+bool GameController::loadLeaderboard() {
+    ifstream file(leaderboardFilePath);
+    if (!file.is_open()) return true; //leaderboard m4 lazm y exist
+    string username; int score;
+    while (file >> username >> score) leaderboard.insertOrUpdate(username, score);
+    file.close();
+    return !wordList.empty();
+}
+
+bool GameController::saveLeaderboard() const { //we only read and don't modify vars of gc
+    ofstream file(leaderboardFilePath);
+    if (!file.is_open())return false;
+    vector<PlayerRecord> plyrs=leaderboard.getAllPlayers();
+    for (const auto& p : plyrs) 
+        file << p.username << " " << p.score << "\n";
+    
+    file.close();
+    return true;
+}
+
 void GameController::resetRound() {
-    // TODO:
-    // 1. Clear the board vector (board.clear()).
-    // 2. Reset clues (currentClues.reset()).
-    // 3. Pick a new secret word: secretWord = pickRandomWord().
-    // 4. Set status = GameStatus::PLAYING and hintsUsed = 0.
+    board.clear();
+    currentClues.reset(); //current clues for trie reset in models.h js clears
+    secretWord = pickRandomWord();
+    status = GameStatus::PLAYING; //enum
+    hintsUsed = 0;
 }
 
 string GameController::pickRandomWord() const {
-    // TODO:
-    // 1. If wordList is empty, return "crane" as a fallback.
-    // 2. Generate a random index: int idx = rand() % wordList.size();
-    // 3. Return wordList[idx].
-    return "";
+    return wordList[rand() % wordList.size()];
 }
 
 void GameController::playRound() {
-    // TODO:
-    // 1. Call resetRound().
-    // 2. Loop while (status == GameStatus::PLAYING):
-    //    - Call clearScreen() and drawBoard().
-    //    - Read player input with getline and normalize it with normalizeInput().
-    //    - If input == "hint": call handleHintRequest() and continue.
-    //    - If !isValidWordFormat(input): show error message and continue.
-    //    - If !dictionary.contains(input): tell player word isn't in dictionary and continue.
-    //    - Otherwise, call handleGuess(input).
-    // 3. Once loop ends (WON or LOST), call finishRound().
+    resetRound();
+    
+    while (status == GameStatus::PLAYING) {
+        clearScreen();
+        drawBoard();
+        cout << "Please Type a 5 Letter Word or Ask For A Hint by typing \"hint\"!\n";
+        string input;
+        getline(cin, input);
+        input = normalizeInput(input);
+        if (input == "hint") {
+            handleHintRequest();
+            continue;
+        }
+        if (!isValidWordFormat(input)) {
+            cout << "INVALID WORD FORMAT!\n";
+            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
+        }
+        else if (!dictionary.contains(input)) {
+            cout << "NOT A WORD!\n";
+            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
+        }
+        else  handleGuess(input);
+    }
+    finishRound();
 }
 
 void GameController::handleGuess(const string& guess) {
-    // TODO:
-    // 1. Get tile colors from Mo5tar's HashTable:
-    //    auto colors = dictionary.evaluateGuess(guess, secretWord);
-    // 2. Add this row to the board: board.emplace_back(guess, colors);
-    // 3. Update active clues: updateClues(guess, colors);
-    // 4. Check win/loss:
-    //    - If guess == secretWord -> status = GameStatus::WON;
-    //    - Else if board.size() >= MAX_ATTEMPTS -> status = GameStatus::LOST;
+    auto colors = dictionary.evaluateGuess(guess, secretWord); //sends to hashmap
+    board.emplace_back(guess, colors);//emplace just adds it to the vector without making a temp copy then copying it into the vector.
+    updateClues(guess, colors);
+    if (guess == secretWord) status = GameStatus::WON;
+    else if (board.size() >= MAX_ATTEMPTS) status= GameStatus::LOST;    
 }
 
 void GameController::handleHintRequest() {
