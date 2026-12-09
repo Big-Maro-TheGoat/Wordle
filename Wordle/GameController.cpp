@@ -66,7 +66,7 @@ bool GameController::loadDictionary() {
         wordList.push_back(word);
     }
     file.close();
-    return true;
+    return !wordList.empty();
 }
 
 bool GameController::loadLeaderboard() {
@@ -75,7 +75,7 @@ bool GameController::loadLeaderboard() {
     string username; int score;
     while (file >> username >> score) leaderboard.insertOrUpdate(username, score);
     file.close();
-    return !wordList.empty();
+    return true;
 }
 
 bool GameController::saveLeaderboard() const { //we only read and don't modify vars of gc
@@ -137,130 +137,193 @@ void GameController::handleGuess(const string& guess) {
 }
 
 void GameController::handleHintRequest() {
-    // TODO:
-    // 1. Get matching words from Nour's Trie:
-    //    vector<string> matches = hintTrie.getMatchingWords(currentClues);
-    // 2. Get top 5 hints from Ismail's MaxHeap:
-    //    vector<string> top5 = hintHeap.getTopHints(matches, TOP_HINTS_COUNT);
-    // 3. Increment hintsUsed++.
-    // 4. Display hints using drawHints(top5) and pause so the user can read them.
+   auto hint= hintTrie.getMatchingWords(currentClues);
+  auto topHints= hintHeap.getTopHints(hint, TOP_HINTS_COUNT);
+   hintsUsed++;
+   drawHints(topHints);
+   this_thread::sleep_for(chrono::seconds(3));
 }
 
 void GameController::finishRound() {
-    // TODO:
-    // 1. Call clearScreen() and drawBoard() to show the final board.
-    // 2. If status == GameStatus::WON:
-    //    - Calculate points using calculateScore(board.size(), hintsUsed).
-    //    - Update Ali's AVL Tree: leaderboard.insertOrUpdate(currentUsername, points);
-    //    - Save immediately: saveLeaderboard();
-    //    Else (LOST):
-    //    - Reveal secretWord to the player.
-    // 3. Show player's rank using leaderboard.getPlayerRank(currentUsername).
-    // 4. Print Top 10 using leaderboard.printTop10() and wait for Enter.
+    clearScreen();
+    drawBoard();//incase they win y3ne
+    if (status == GameStatus::WON) {
+        auto points = calculateScore(int(board.size()), hintsUsed);
+        cout << "Your Final Score is: " << points << "\n";
+        leaderboard.insertOrUpdate(currentUsername, points);
+        saveLeaderboard();
+    }
+    else cout << "YOU LOST THE WORD WAS: " << secretWord << "\n";
+
+    int rank = leaderboard.getPlayerRank(currentUsername);
+    if (rank != -1) cout << "YOUR RANK IS: #" << rank << "\n";
+    else cout << "NOT RANKED!\n";
+
+    leaderboard.printTop10();
+    cout << "Press Enter to return..";
+    string x; getline(cin, x);
 }
 
-// ============================================================================
-// Clue & Score Logic
-// ============================================================================
-void GameController::updateClues(
-    const string& guess,
-    const array<TileColor, WORD_LENGTH>& colors) {
-    // TODO:
-    // Track duplicate counts within this single guess:
-    //   int nonGrayCount[ALPHABET_SIZE] = {0};
-    //   bool hasGray[ALPHABET_SIZE] = {false};
-    //
-    // 1. Loop i from 0 to WORD_LENGTH - 1:
-    //    - int idx = guess[i] - 'a';
-    //    - If colors[i] == TileColor::GREEN:
-    //        currentClues.fixedPos[i] = guess[i];
-    //        nonGrayCount[idx]++;
-    //    - Else if colors[i] == TileColor::YELLOW:
-    //        currentClues.forbiddenPos[i][idx] = true;
-    //        nonGrayCount[idx]++;
-    //    - Else if colors[i] == TileColor::GRAY:
-    //        currentClues.forbiddenPos[i][idx] = true;
-    //        hasGray[idx] = true;
-    //
-    // 2. Loop c from 0 to ALPHABET_SIZE - 1:
-    //    - currentClues.minCount[c] = max(currentClues.minCount[c], nonGrayCount[c]);
-    //    - If hasGray[c] is true, lock maxCount[c] = min(currentClues.maxCount[c], nonGrayCount[c]);
+
+void GameController::updateClues(const string& guess,const array<TileColor, WORD_LENGTH>& colors) {
+ //local because on every call we want reval the counts
+//nongray w hasgray 34an lw 3mlna guees w fe kaza duplicate f lw 4elna wa7ed w el tane yellow mn4l4 el letter da mn el trie bta3t nour
+    int nonGrayCount[ALPHABET_SIZE] = { 0 }; //updates min count sets min num of times a letter appears
+    bool hasGray[ALPHABET_SIZE] = { false }; //maxcount of nongray count when a duplicate tile turns gray 
+    for(int i=0;i<WORD_LENGTH;i++){
+        int idx = guess[i] - 'a'; //converts it to 0-25
+        if (colors[i] == TileColor::GREEN) {
+            currentClues.fixedPos[i] = guess[i];
+            nonGrayCount[idx]++;
+        }
+
+        else if (colors[i] == TileColor::YELLOW) {
+            currentClues.forbiddenPos[i][idx] = true;
+            nonGrayCount[idx]++;
+        }
+        else {
+            currentClues.forbiddenPos[i][idx] = true;
+            hasGray[idx] = true;
+        }
+    }
+    for (int c = 0;c < ALPHABET_SIZE;c++) {
+        //count the amount of copies
+        currentClues.minCount[c] = max(currentClues.minCount[c], nonGrayCount[c]);
+        if (hasGray[c])
+            currentClues.maxCount[c] = min(currentClues.maxCount[c], nonGrayCount[c]);
+    }
 }
 
 int GameController::calculateScore(int attemptsUsed, int hintsCount) const {
-    // TODO:
-    // Example formula:
-    //   int score = (MAX_ATTEMPTS + 1 - attemptsUsed) * 100 - (hintsCount * 25);
-    //   return max(50, score);
-    return 0;
+    return max(50,(MAX_ATTEMPTS + 1 - attemptsUsed) * 100- (hintsCount*25));
 }
 
-// ============================================================================
-// Input Validation Helpers
-// ============================================================================
 string GameController::normalizeInput(const string& raw) const {
-    // TODO:
-    // Strip whitespace (' ', '\r', '\n', '\t') and convert every char to lowercase
-    // using tolower. Return the cleaned string.
-    return "";
+    string clean;
+    for (char ch : raw) {
+        if (isspace(ch)) continue;
+        clean += tolower(ch);
+    }
+    return clean;
 }
 
 bool GameController::isValidWordFormat(const string& word) const {
-    // TODO:
-    // 1. Check word.size() == WORD_LENGTH.
-    // 2. Check every char is between 'a' and 'z'.
-    // 3. Return true if valid, false otherwise.
-    return false;
+    if (word.size() != WORD_LENGTH) return false;
+    for (char ch : word) {
+        if (ch < 'a' || ch>'z') return false;
+    }
+    return true;
 }
 
 void GameController::promptUsername() {
-    // TODO:
-    // Ask the user to enter a username (reject empty names or names with spaces
-    // so leaderboard.txt stays easy to parse with >>), then save to currentUsername.
+    while (true) {
+        cout << "Enter Username: ";
+        string name;
+        getline(cin, name);
+
+        bool hasSpace = false;
+        for (char ch : name) {
+            if (isspace(ch)) {
+                hasSpace = true;
+                break;
+            }
+        }
+
+        if (name.empty() || hasSpace) {
+            cout << "Invalid username. Try again.\n";
+            continue;
+        }
+        
+        currentUsername = name;
+        break;
 }
 
-// ============================================================================
-// Console UI / Rendering
-// ============================================================================
+}
+
 void GameController::clearScreen() const {
-    // TODO:
-    // Clear the terminal screen (#ifdef _WIN32 -> system("cls"), else system("clear")).
+    system("cls");
 }
 
 void GameController::drawMainMenu() const {
-    // TODO:
-    // Call clearScreen(), display currentUsername, and print options 1-5:
-    // 1. Play New Game | 2. Top 10 Leaderboard | 3. Check My Rank | 4. Switch Player | 5. Save & Exit
+    clearScreen();
+    cout << "=== WORDLE ===\n";
+    cout << "PLAYER: " << currentUsername<<"\n\n";
+
+    cout << "1. Play New Game\n";
+    cout << "2. Top 10 Leaderboard\n";
+    cout << "3. Check My Rank\n";
+    cout << "4. Switch Player\n";
+    cout << "5. Save & Exit\n";
+
+    cout << "Enter Your Choice (1-5): ";
 }
 
 void GameController::printColoredTile(char ch, TileColor color) const {
-    // TODO:
-    // Convert ch to uppercase and print with ANSI background colors:
-    // - GREEN:  "\033[1;37;42m " << upper << " \033[0m "
-    // - YELLOW: "\033[1;37;43m " << upper << " \033[0m "
-    // - GRAY:   "\033[1;37;100m " << upper << " \033[0m "
-    // - EMPTY:  "[   ] "
+    char upper = char(toupper(ch)); //toupper btrg3 int
+    //this are windows style commands to make colors appear instead of text
+    if (color == TileColor::GREEN)
+        cout << "\033[1;37;42m " << upper << " \033[0m ";
+
+    else if (color == TileColor::YELLOW)
+        cout << "\033[1;37;43m " << upper << " \033[0m ";
+
+    else if (color == TileColor::GRAY)
+        cout << "\033[1;37;100m " << upper << " \033[0m ";
+
+    else cout << "[   ] ";
 }
 
 void GameController::drawBoard() const {
-    // TODO:
-    // Loop row from 0 to MAX_ATTEMPTS - 1:
-    // - If row < board.size(): print each letter using printColoredTile(word[col], colors[col])
-    // - Else: print 5 empty tiles using printColoredTile(' ', TileColor::EMPTY)
+    cout << "=== WORDLE ===\n";
+    cout << "HINTS USED: " << hintsUsed<<"\n";
+
+    for (int row = 0;row < MAX_ATTEMPTS;row++) {
+        if (row < board.size()) {
+            for (int col = 0;col < WORD_LENGTH;col++) {
+                printColoredTile(board[row].word[col], board[row].colors[col]);
+            }
+        }
+        else {
+            for (int col = 0;col < WORD_LENGTH;col++) {
+                printColoredTile(' ', TileColor::EMPTY);
+            }
+        }
+        cout << "\n";
+    }
 }
 
 void GameController::drawHints(const vector<string>& hints) const {
-    // TODO:
-    // Print each hint word in uppercase (or "No matching words found!" if empty).
+    if (hints.empty()) {
+        cout << "No Matching Words!\n";
+        return;
+    }
+    cout << "\nTop Hints:\n";
+
+    for (int i = 0;i < hints.size();i++) {
+        cout << i + 1 << ". ";
+        for (char ch : hints[i]) {
+           cout  << char(toupper(ch));
+        }
+        cout << "\n";
+    }
+
 }
 
 void GameController::showLeaderboard() const {
-    // TODO:
-    // Call clearScreen(), call leaderboard.printTop10(), and wait for Enter.
+    clearScreen();
+    leaderboard.printTop10();
+    cout << "Press Enter To Continue...";
+    string x;getline(cin, x);
 }
 
 void GameController::showPlayerRank() const {
-    // TODO:
-    // Call clearScreen(), call leaderboard.getPlayerRank(currentUsername),
-    // print their rank (or say not ranked yet if -1), and wait for Enter.
+    clearScreen();
+    int rank = leaderboard.getPlayerRank(currentUsername);
+    if (rank != -1) {
+        cout << currentUsername << " is currently ranked #" << rank << " !\n";
+    }
+    else cout << "NOT RANKED!\n";
+
+    cout << "Press Enter To Continue...";
+    string x;getline(cin, x);
 }
