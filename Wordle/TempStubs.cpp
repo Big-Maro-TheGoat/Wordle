@@ -70,31 +70,31 @@ int HashTable::size() const {
 // ============================================================================
 // 2. NOUR'S STUB (Delete once Trie.cpp is added)
 // ============================================================================
-Trie::Trie() : root(nullptr) {}
-Trie::~Trie() {}
-
-void Trie::insert(const string& word) {}
-
-vector<string> Trie::getMatchingWords(const ClueState& clues) const {
-    vector<string> matches;
-    for (const string& w : stubDict) {
-        bool ok = true;
-        int freq[ALPHABET_SIZE] = { 0 };
-        for (int i = 0; i < WORD_LENGTH; i++) {
-            int idx = w[i] - 'a';
-            if (clues.fixedPos[i] != '\0' && w[i] != clues.fixedPos[i]) { ok = false; break; }
-            if (clues.forbiddenPos[i][idx]) { ok = false; break; }
-            freq[idx]++;
-        }
-        for (int c = 0; ok && c < ALPHABET_SIZE; c++) {
-            if (freq[c] < clues.minCount[c] || freq[c] > clues.maxCount[c]) ok = false;
-        }
-        if (ok) matches.push_back(w);
-    }
-    return matches;
-}
-
-void Trie::clear() {}
+//Trie::Trie() : root(nullptr) {}
+//Trie::~Trie() {}
+//
+//void Trie::insert(const string& word) {}
+//
+//vector<string> Trie::getMatchingWords(const ClueState& clues) const {
+//    vector<string> matches;
+//    for (const string& w : stubDict) {
+//        bool ok = true;
+//        int freq[ALPHABET_SIZE] = { 0 };
+//        for (int i = 0; i < WORD_LENGTH; i++) {
+//            int idx = w[i] - 'a';
+//            if (clues.fixedPos[i] != '\0' && w[i] != clues.fixedPos[i]) { ok = false; break; }
+//            if (clues.forbiddenPos[i][idx]) { ok = false; break; }
+//            freq[idx]++;
+//        }
+//        for (int c = 0; ok && c < ALPHABET_SIZE; c++) {
+//            if (freq[c] < clues.minCount[c] || freq[c] > clues.maxCount[c]) ok = false;
+//        }
+//        if (ok) matches.push_back(w);
+//    }
+//    return matches;
+//}
+//
+//void Trie::clear() {}
 
 // ============================================================================
 // 3. ISMAIL'S STUB (Delete once MaxHeap.cpp is added)
