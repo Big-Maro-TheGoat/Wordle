@@ -96,28 +96,6 @@ int HashTable::size() const {
 //
 //void Trie::clear() {}
 
-// ============================================================================
-// 3. ISMAIL'S STUB (Delete once MaxHeap.cpp is added)
-// ============================================================================
-MaxHeap::MaxHeap() {}
-void MaxHeap::push(const ScoredWord& item) { heap.push_back(item); }
-ScoredWord MaxHeap::popMax() {
-    if (heap.empty()) return ScoredWord();
-    ScoredWord top = heap.back();
-    heap.pop_back();
-    return top;
-}
-bool MaxHeap::isEmpty() const { return heap.empty(); }
-int MaxHeap::size() const { return static_cast<int>(heap.size()); }
-void MaxHeap::clear() { heap.clear(); }
-
-vector<string> MaxHeap::getTopHints(const vector<string>& validWords, int k) {
-    vector<string> top;
-    for (int i = 0; i < static_cast<int>(validWords.size()) && i < k; i++) {
-        top.push_back(validWords[i]);
-    }
-    return top;
-}
 
 // ============================================================================
 // 4. ALI'S STUB (Delete once AVLTree.cpp is added)
