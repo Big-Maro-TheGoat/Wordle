@@ -14,58 +14,58 @@ using namespace std;
 static unordered_set<string> stubDict;
 static map<string, int> stubLeaderboard;
 
-// ============================================================================
-// 1. MO5TAR'S STUB (Delete once HashTable.cpp is added)
-// ============================================================================
-HashTable::HashTable(int size) : buckets(nullptr), tableSize(size), wordCount(0) {}
-HashTable::~HashTable() {}
-
-void HashTable::insert(const string& word) {
-    if (stubDict.insert(word).second) {
-        wordCount++;
-    }
-}
-
-bool HashTable::contains(const string& word) const {
-    return stubDict.count(word) > 0;
-}
-
-array<TileColor, WORD_LENGTH> HashTable::evaluateGuess(
-    const string& guess,
-    const string& secretWord) const {
-    array<TileColor, WORD_LENGTH> colors;
-    colors.fill(TileColor::GRAY);
-    bool used[WORD_LENGTH] = { false };
-
-    // Pass 1: Greens
-    for (int i = 0; i < WORD_LENGTH; i++) {
-        if (guess[i] == secretWord[i]) {
-            colors[i] = TileColor::GREEN;
-            used[i] = true;
-        }
-    }
-    // Pass 2: Yellows
-    for (int i = 0; i < WORD_LENGTH; i++) {
-        if (colors[i] == TileColor::GREEN) continue;
-        for (int j = 0; j < WORD_LENGTH; j++) {
-            if (!used[j] && guess[i] == secretWord[j]) {
-                colors[i] = TileColor::YELLOW;
-                used[j] = true;
-                break;
-            }
-        }
-    }
-    return colors;
-}
-
-void HashTable::clear() {
-    stubDict.clear();
-    wordCount = 0;
-}
-
-int HashTable::size() const {
-    return wordCount;
-}
+//// ============================================================================
+//// 1. MO5TAR'S STUB (Delete once HashTable.cpp is added)
+//// ============================================================================
+//HashTable::HashTable(int size) : buckets(nullptr), tableSize(size), wordCount(0) {}
+//HashTable::~HashTable() {}
+//
+//void HashTable::insert(const string& word) {
+//    if (stubDict.insert(word).second) {
+//        wordCount++;
+//    }
+//}
+//
+//bool HashTable::contains(const string& word) const {
+//    return stubDict.count(word) > 0;
+//}
+//
+//array<TileColor, WORD_LENGTH> HashTable::evaluateGuess(
+//    const string& guess,
+//    const string& secretWord) const {
+//    array<TileColor, WORD_LENGTH> colors;
+//    colors.fill(TileColor::GRAY);
+//    bool used[WORD_LENGTH] = { false };
+//
+//    // Pass 1: Greens
+//    for (int i = 0; i < WORD_LENGTH; i++) {
+//        if (guess[i] == secretWord[i]) {
+//            colors[i] = TileColor::GREEN;
+//            used[i] = true;
+//        }
+//    }
+//    // Pass 2: Yellows
+//    for (int i = 0; i < WORD_LENGTH; i++) {
+//        if (colors[i] == TileColor::GREEN) continue;
+//        for (int j = 0; j < WORD_LENGTH; j++) {
+//            if (!used[j] && guess[i] == secretWord[j]) {
+//                colors[i] = TileColor::YELLOW;
+//                used[j] = true;
+//                break;
+//            }
+//        }
+//    }
+//    return colors;
+//}
+//
+//void HashTable::clear() {
+//    stubDict.clear();
+//    wordCount = 0;
+//}
+//
+//int HashTable::size() const {
+//    return wordCount;
+//}
 
 // ============================================================================
 // 2. NOUR'S STUB (Delete once Trie.cpp is added)
