@@ -32,9 +32,12 @@ private:
     ClueState currentClues;
     GameStatus status;
     int hintsUsed;
+    int lastRoundScore; // stores points earned on win so GUI can display it
+    int lastHintAttempt; // tracks which turn hints were fetched to avoid double penalty
+    vector<string> cachedHints; // saves current turn's hints if button is clicked twice
 
-    bool loadDictionary(); 
-    bool loadLeaderboard(); 
+    bool loadDictionary();
+    bool loadLeaderboard();
     bool saveLeaderboard() const;
 
     void resetRound();
@@ -48,7 +51,7 @@ private:
         const array<TileColor, WORD_LENGTH>& colors);
     int calculateScore(int attemptsUsed, int hintsCount) const;
 
-  
+
     string normalizeInput(const string& raw) const;
     bool isValidWordFormat(const string& word) const;
     void promptUsername();
@@ -67,9 +70,30 @@ public:
         const string& leaderboardFile = "leaderboard.txt");
     ~GameController();
 
+    // prevents accidental copying of raw pointers inside the data structures
+    GameController(const GameController&) = delete;
+    GameController& operator=(const GameController&) = delete;
+
     // Loads words.txt and leaderboard.txt into all data structures
     bool initialize();
 
     // Starts the main menu loop until the user exits
     void run();
+
+    // non-blocking GUI actions
+    void startNewRound(); // resets board and picks a new word
+    GuessResult submitGuess(const string& rawGuess); // validates and plays one guess
+    vector<string> requestHints(); // returns top hints without console I/O
+    bool setUsername(const string& rawName); // validates and sets player name
+    void saveProgress() const; // saves leaderboard on GUI exit
+
+    // read-only getters for the GUI draw loop
+    const string& getUsername() const;
+    const vector<GuessRow>& getBoard() const;
+    GameStatus getStatus() const;
+    const string& getSecretWord() const;
+    int getHintsUsed() const;
+    int getLastRoundScore() const;
+    int getPlayerRank() const;
+    vector<PlayerRecord> getTopLeaderboard(int k = TOP_LEADERBOARD_COUNT) const;
 };
