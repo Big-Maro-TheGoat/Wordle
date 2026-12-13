@@ -21,8 +21,9 @@
 >
 > Instead, use this only as a reference for ideas and try building your own implementation from scratch. If you get stuck or want help understanding how any of the data structures work, feel free to reach out to me—I am happy to help.
 
-<!-- Optional: Drop a screenshot in an images/ folder and uncomment the line below -->
-<!-- ![Gameplay Screenshot](images/screenshot.png) -->
+<div align="center">
+  <img src="images/demo.gif" alt="Wordle Gameplay Demo" width="750" />
+</div>
 
 ---
 
