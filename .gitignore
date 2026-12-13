@@ -35,6 +35,8 @@ ipch/
 *.cachefile
 *.VC.db
 *.VC.VC.opendb
+*.lib
+!raylib.lib
 
 # Build output directories
 [Dd]ebug/
