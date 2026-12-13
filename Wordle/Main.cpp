@@ -146,6 +146,12 @@ int main() {
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(WIN_W, WIN_H, "WORDLE");
+    if (FileExists("icon.png")) {
+        Image icon = LoadImage("icon.png");
+        ImageFormat(&icon, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8); // ensures 32-bit RGBA for Windows
+        SetWindowIcon(icon);
+        UnloadImage(icon);
+    }
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
 
