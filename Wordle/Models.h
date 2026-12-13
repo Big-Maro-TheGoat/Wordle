@@ -14,21 +14,22 @@ const int TOP_LEADERBOARD_COUNT = 10;
 
 enum class TileColor {
     EMPTY,
-    GRAY,    
-    YELLOW,  
-    GREEN    
+    GRAY,
+    YELLOW,
+    GREEN
 };
 
 struct GuessRow { //single row
-   string word;
-   array<TileColor, WORD_LENGTH> colors; //array that holds length 5 and has a color.
+    string word;
+    array<TileColor, WORD_LENGTH> colors; //array that holds length 5 and has a color.
 
     GuessRow() : word("") { //def constructor which makes row empty color
         colors.fill(TileColor::EMPTY);
     }
 
     GuessRow(const string& w, const array<TileColor, WORD_LENGTH>& c) //parametrized with user guees
-        : word(w), colors(c) {}
+        : word(w), colors(c) {
+    }
 };
 
 // clues passed to trie(nour)
@@ -65,7 +66,7 @@ struct ScoredWord {
 
 // for ali avl leaderboardd
 struct PlayerRecord {
-   string username;
+    string username;
     int score;
 
     PlayerRecord() : username(""), score(0) {}
@@ -76,4 +77,12 @@ enum class GameStatus {
     PLAYING,
     WON,
     LOST
+};
+
+// tells the GUI if a submitted guess was valid or why it failed
+enum class GuessResult {
+    ACCEPTED,
+    INVALID_FORMAT,
+    NOT_IN_DICTIONARY,
+    GAME_OVER
 };
