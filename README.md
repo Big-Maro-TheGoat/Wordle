@@ -78,7 +78,7 @@ Want to explore or modify the code? Clone the repository directly into Visual St
 
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/YOUR_REPO.git](https://github.com/YOUR_USERNAME/YOUR_REPO.git)
+   git clone https://github.com/Big-Maro-TheGoat/Wordle.git
    ```
 2. Open the `.sln` file in **Visual Studio**.
 3. Set the top toolbar platform to **`x64`** (`Debug` for development, `Release` for exporting an `.exe`).
