@@ -14,10 +14,33 @@
 
 using namespace std;
 
+
+#ifdef _WIN32
+#pragma comment(lib, "shell32.lib")
+extern "C" void* __stdcall ShellExecuteA(void* hwnd, const char* lpOperation, const char* lpFile, const char* lpParameters, const char* lpDirectory, int nShowCmd);
+#endif
+
+static void openLinkFast(const string& url) {
+#ifdef _WIN32
+    ShellExecuteA(nullptr, "open", url.c_str(), nullptr, nullptr, 1);
+#else
+    OpenURL(url.c_str());
+#endif
+}
+
 enum class Screen {
     LOGIN,
     PLAYING,
-    LEADERBOARD
+    LEADERBOARD,
+    CREDITS 
+};
+
+
+struct CreditEntry {
+    string name;
+    string role;
+    string linkLabel;
+    string url;
 };
 
 const int WIN_W = 960;
@@ -78,7 +101,6 @@ static void drawCenteredText(Font font, const string& text, Rectangle box, float
     DrawTextEx(font, text.c_str(), pos, fontSize, 1.0f, color);
 }
 
-// now takes camera-adjusted mousePos so clicks stay accurate in fullscreen
 static bool drawButton(Font font, Rectangle rect, const string& label, Color bg, float fontSize, Vector2 mousePos, bool& anyHover, bool enabled = true) {
     bool hovered = enabled && CheckCollisionPointRec(mousePos, rect);
     if (hovered) anyHover = true;
@@ -112,9 +134,24 @@ static array<TileColor, ALPHABET_SIZE> computeKeyColors(const vector<GuessRow>& 
 int main() {
     srand(static_cast<unsigned int>(time(nullptr)));
 
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE); // allows resizing and maximizing
+    // edit your team names, roles, and links here (leave url empty to hide a button)
+    const vector<CreditEntry> credits = {
+        { "Marwan", "Team Lead & Game Design & Interface",  "GITHUB", "https://github.com/Big-Maro-TheGoat" },
+        { "Mokhtar",    "Dictionary & Validation",  "GITHUB", "https://github.com/mo5o" },
+        { "Nour",      "Word Matching Engine",     "GITHUB", "https://github.com/Noureldin007" },
+        { "Ismail",    "Hint Ranking System",      "GITHUB", "https://github.com/ismail-boomtakh" },
+        { "Ali",       "Rankings & Leaderboard",   "GITHUB", "https://github.com/NulllTone" }
+    };
+    const string PROJECT_REPO_URL = "https://github.com/Big-Maro-TheGoat/Wordle";
+
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(WIN_W, WIN_H, "WORDLE");
-    // ToggleBorderlessWindowed(); // uncomment this line to start directly in fullscreen
+    if (FileExists("icon.png")) {
+        Image icon = LoadImage("icon.png");
+        ImageFormat(&icon, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8); // ensures 32-bit RGBA for Windows
+        SetWindowIcon(icon);
+        UnloadImage(icon);
+    }
     SetTargetFPS(60);
     SetExitKey(KEY_NULL);
 
@@ -167,7 +204,7 @@ int main() {
         };
 
     while (!WindowShouldClose()) {
-        if (IsKeyPressed(KEY_F11)) { // F11 toggles borderless fullscreen on any screen
+        if (IsKeyPressed(KEY_F11)) {
             ToggleBorderlessWindowed();
         }
 
@@ -177,7 +214,6 @@ int main() {
             if (toastTimer < 0.0f) toastTimer = 0.0f;
         }
 
-        // scales and centers the 960x720 layout to fit the current window/fullscreen size
         float scaleX = static_cast<float>(GetScreenWidth()) / WIN_W;
         float scaleY = static_cast<float>(GetScreenHeight()) / WIN_H;
         float scale = (scaleX < scaleY) ? scaleX : scaleY;
@@ -189,7 +225,6 @@ int main() {
             (GetScreenHeight() - WIN_H * scale) * 0.5f
         };
 
-        // converts real screen mouse position into our 960x720 coordinate system
         Vector2 mousePos = GetScreenToWorld2D(GetMousePosition(), camera);
         bool isFullscreen = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
         bool anyHover = false;
@@ -216,7 +251,7 @@ int main() {
                         screen = Screen::PLAYING;
                     }
                     else {
-                        loginError = "Enter a valid username (no spaces)";
+                        loginError = "Enter a valid player name (no spaces)";
                     }
                 }
             }
@@ -248,11 +283,16 @@ int main() {
                     screen = previousScreen;
                 }
             }
+            else if (screen == Screen::CREDITS) {
+                if (IsKeyPressed(KEY_ESCAPE)) {
+                    screen = Screen::LOGIN;
+                }
+            }
         }
 
         BeginDrawing();
         ClearBackground(BG_DARK);
-        BeginMode2D(camera); // applies scaling & centering to everything drawn below
+        BeginMode2D(camera);
 
         if (!initialized) {
             drawCenteredText(font, "ERROR: COULD NOT LOAD words.txt", { 0, 0, (float)WIN_W, (float)WIN_H }, 28, LOSS_RED);
@@ -269,15 +309,15 @@ int main() {
             const char logoLetters[6] = { 'W', 'O', 'R', 'D', 'L', 'E' };
             const Color logoColors[6] = { TILE_GREEN, TILE_GRAY, TILE_YELLOW, TILE_GREEN, TILE_GRAY, TILE_GREEN };
             for (int i = 0; i < 6; i++) {
-                Rectangle tile = { 304.0f + i * 60.0f, 172.0f, 52.0f, 52.0f };
+                Rectangle tile = { 304.0f + i * 60.0f, 170.0f, 52.0f, 52.0f };
                 DrawRectangleRounded(tile, 0.16f, 8, logoColors[i]);
                 drawCenteredText(font, string(1, logoLetters[i]), tile, 30, TEXT_WHITE);
             }
 
-            drawCenteredText(font, "SMART SOLVER & LEADERBOARD", { 230, 240, 500, 24 }, 16, TEXT_MUTED);
-            DrawTextEx(font, "USERNAME", { 290, 290 }, 16, 1.0f, TEXT_MUTED);
+            drawCenteredText(font, "GUESS THE 5-LETTER WORD IN 6 TRIES", { 230, 236, 500, 24 }, 15, TEXT_MUTED);
+            DrawTextEx(font, "PLAYER NAME", { 290, 284 }, 15, 1.0f, TEXT_MUTED);
 
-            Rectangle inputBox = { 290, 316, 380, 50 };
+            Rectangle inputBox = { 290, 308, 380, 50 };
             DrawRectangleRounded(inputBox, 0.16f, 8, BG_DARK);
             DrawRectangleRoundedLinesEx(inputBox, 0.16f, 8, 2.0f, BORDER_ACTIVE);
 
@@ -286,10 +326,10 @@ int main() {
             DrawTextEx(font, displayText.c_str(), { inputBox.x + 16, inputBox.y + 13 }, 24, 1.0f, TEXT_WHITE);
 
             if (!loginError.empty()) {
-                drawCenteredText(font, loginError, { 290, 374, 380, 22 }, 16, LOSS_RED);
+                drawCenteredText(font, loginError, { 290, 366, 380, 22 }, 15, LOSS_RED);
             }
 
-            if (drawButton(font, { 290, 408, 380, 48 }, "START GAME", TILE_GREEN, 22, mousePos, anyHover)) {
+            if (drawButton(font, { 290, 398, 380, 48 }, "PLAY", TILE_GREEN, 22, mousePos, anyHover)) {
                 if (game.setUsername(usernameInput)) {
                     game.startNewRound();
                     currentGuess.clear();
@@ -298,17 +338,22 @@ int main() {
                     screen = Screen::PLAYING;
                 }
                 else {
-                    loginError = "Enter a valid username (no spaces)";
+                    loginError = "Enter a valid player name (no spaces)";
                 }
             }
 
-            if (drawButton(font, { 290, 470, 380, 44 }, "TOP 10 LEADERBOARD", TILE_GRAY, 18, mousePos, anyHover)) {
+            // leaderboard and credits buttons side-by-side
+            if (drawButton(font, { 290, 460, 184, 44 }, "LEADERBOARD", TILE_GRAY, 17, mousePos, anyHover)) {
                 previousScreen = Screen::LOGIN;
                 screen = Screen::LEADERBOARD;
             }
+            if (drawButton(font, { 486, 460, 184, 44 }, "CREDITS", TILE_GRAY, 17, mousePos, anyHover)) {
+                screen = Screen::CREDITS;
+            }
+
+            drawCenteredText(font, "Press F11 anytime for fullscreen", { 230, 534, 500, 22 }, 14, TEXT_MUTED);
         }
         else if (screen == Screen::PLAYING) {
-            // extends header bar past 960px so it spans edge-to-edge on widescreen monitors
             DrawRectangle(-2000, 0, WIN_W + 4000, 64, PANEL_BG);
             DrawLine(-2000, 64, WIN_W + 2000, 64, PANEL_BORDER);
 
@@ -326,7 +371,7 @@ int main() {
                 previousScreen = Screen::PLAYING;
                 screen = Screen::LEADERBOARD;
             }
-            if (drawButton(font, { 822, 15, 110, 34 }, "SWITCH", TILE_GRAY, 16, mousePos, anyHover)) {
+            if (drawButton(font, { 822, 15, 110, 34 }, "MENU", TILE_GRAY, 16, mousePos, anyHover)) {
                 usernameInput = game.getUsername();
                 loginError.clear();
                 screen = Screen::LOGIN;
@@ -411,12 +456,12 @@ int main() {
                 }
             }
 
-            Rectangle solverCard = { 632, 104, 300, 376 };
-            DrawRectangleRounded(solverCard, 0.06f, 10, PANEL_BG);
-            DrawRectangleRoundedLinesEx(solverCard, 0.06f, 10, 1.5f, PANEL_BORDER);
+            Rectangle hintCard = { 632, 104, 300, 376 };
+            DrawRectangleRounded(hintCard, 0.06f, 10, PANEL_BG);
+            DrawRectangleRoundedLinesEx(hintCard, 0.06f, 10, 1.5f, PANEL_BORDER);
 
-            DrawTextEx(font, "SMART SOLVER", { 652, 122 }, 22, 1.0f, TEXT_WHITE);
-            DrawTextEx(font, "Trie + Max-Heap Engine", { 652, 148 }, 15, 1.0f, TEXT_MUTED);
+            DrawTextEx(font, "HINTS", { 652, 122 }, 22, 1.0f, TEXT_WHITE);
+            DrawTextEx(font, "Stuck? Get top word picks", { 652, 148 }, 15, 1.0f, TEXT_MUTED);
 
             if (drawButton(font, { 652, 178, 260, 42 }, "GET HINT (-25 PTS)", ACCENT_BLUE, 17, mousePos, anyHover, canType)) {
                 activeHints = game.requestHints();
@@ -425,11 +470,11 @@ int main() {
                 }
             }
 
-            string hintsUsedText = "Hints used this round: " + to_string(game.getHintsUsed());
+            string hintsUsedText = "Hints used: " + to_string(game.getHintsUsed());
             DrawTextEx(font, hintsUsedText.c_str(), { 652, 232 }, 15, 1.0f, TEXT_MUTED);
 
             if (activeHints.empty()) {
-                DrawTextEx(font, "Click GET HINT for top\nranked word suggestions.", { 652, 286 }, 17, 1.0f, BORDER_ACTIVE);
+                DrawTextEx(font, "Need help? Click GET HINT\nfor suggested 5-letter words.", { 652, 286 }, 16, 1.0f, BORDER_ACTIVE);
             }
             else {
                 for (int i = 0; i < static_cast<int>(activeHints.size()); i++) {
@@ -446,11 +491,11 @@ int main() {
 
             if (status == GameStatus::PLAYING) {
                 DrawRectangleRoundedLinesEx(statusCard, 0.08f, 10, 1.5f, PANEL_BORDER);
-                DrawTextEx(font, "SCORING & CONTROLS", { 652, 522 }, 17, 1.0f, TEXT_WHITE);
-                DrawTextEx(font, "- Type or click keys to play", { 652, 552 }, 15, 1.0f, TEXT_MUTED);
-                DrawTextEx(font, "- Click any hint to auto-fill", { 652, 576 }, 15, 1.0f, TEXT_MUTED);
-                DrawTextEx(font, "- Base 600 pts (-100 / guess)", { 652, 600 }, 15, 1.0f, TEXT_MUTED);
-                DrawTextEx(font, "- Hint penalty: -25 pts", { 652, 624 }, 15, 1.0f, TEXT_MUTED);
+                DrawTextEx(font, "HOW TO PLAY", { 652, 522 }, 17, 1.0f, TEXT_WHITE);
+                DrawTextEx(font, "- Type or click keys to guess", { 652, 552 }, 15, 1.0f, TEXT_MUTED);
+                DrawTextEx(font, "- Click any hint to fill it in", { 652, 576 }, 15, 1.0f, TEXT_MUTED);
+                DrawTextEx(font, "- Fewer tries = higher score", { 652, 600 }, 15, 1.0f, TEXT_MUTED);
+                DrawTextEx(font, "- Each hint costs 25 points", { 652, 624 }, 15, 1.0f, TEXT_MUTED);
             }
             else {
                 bool won = (status == GameStatus::WON);
@@ -459,8 +504,8 @@ int main() {
 
                 string headline = won ? ("YOU WON! +" + to_string(game.getLastRoundScore()) + " PTS") : "GAME OVER";
                 string subline = won
-                    ? ("Leaderboard Rank: " + rankText)
-                    : ("Secret Word: " + toUpperStr(game.getSecretWord()));
+                    ? ("Current Rank: " + rankText)
+                    : ("The Word Was: " + toUpperStr(game.getSecretWord()));
 
                 drawCenteredText(font, headline, { 642, 520, 280, 28 }, 22, accent);
                 drawCenteredText(font, subline, { 642, 554, 280, 24 }, 18, TEXT_WHITE);
@@ -481,8 +526,8 @@ int main() {
             DrawRectangleRounded(card, 0.05f, 12, PANEL_BG);
             DrawRectangleRoundedLinesEx(card, 0.05f, 12, 1.5f, PANEL_BORDER);
 
-            drawCenteredText(font, "TOP 10 LEADERBOARD", { 180, 80, 600, 34 }, 30, TEXT_WHITE);
-            drawCenteredText(font, "AVL Tree Live Rankings", { 180, 116, 600, 22 }, 16, TEXT_MUTED);
+            drawCenteredText(font, "LEADERBOARD", { 180, 80, 600, 34 }, 30, TEXT_WHITE);
+            drawCenteredText(font, "Top 10 Highest Scores", { 180, 116, 600, 22 }, 16, TEXT_MUTED);
 
             DrawTextEx(font, "RANK", { 222, 150 }, 16, 1.0f, TEXT_MUTED);
             DrawTextEx(font, "PLAYER", { 310, 150 }, 16, 1.0f, TEXT_MUTED);
@@ -491,7 +536,7 @@ int main() {
 
             vector<PlayerRecord> top = game.getTopLeaderboard(TOP_LEADERBOARD_COUNT);
             if (top.empty()) {
-                drawCenteredText(font, "No players ranked yet. Win a round!", { 180, 260, 600, 40 }, 20, TEXT_MUTED);
+                drawCenteredText(font, "No scores yet. Win a round to get ranked!", { 180, 260, 600, 40 }, 20, TEXT_MUTED);
             }
             else {
                 for (int i = 0; i < static_cast<int>(top.size()); i++) {
@@ -521,6 +566,49 @@ int main() {
 
             if (drawButton(font, { 624, 596, 126, 42 }, "BACK", TILE_GRAY, 18, mousePos, anyHover)) {
                 screen = previousScreen;
+            }
+        }
+        else if (screen == Screen::CREDITS) {
+            Rectangle card = { 160, 56, 640, 608 };
+            DrawRectangleRounded(card, 0.05f, 12, PANEL_BG);
+            DrawRectangleRoundedLinesEx(card, 0.05f, 12, 1.5f, PANEL_BORDER);
+
+            drawCenteredText(font, "CREDITS", { 160, 76, 640, 34 }, 30, TEXT_WHITE);
+            drawCenteredText(font, "Made with C++ & Raylib", { 160, 112, 640, 22 }, 16, TEXT_MUTED);
+            DrawLine(190, 144, 770, 144, PANEL_BORDER);
+
+            DrawTextEx(font, "DEVELOPMENT TEAM", { 190, 156 }, 15, 1.0f, TEXT_MUTED);
+
+            for (int i = 0; i < static_cast<int>(credits.size()); i++) {
+                Rectangle rowRect = { 190.0f, 182.0f + i * 58.0f, 580.0f, 50.0f };
+                DrawRectangleRounded(rowRect, 0.18f, 6, { 34, 34, 38, 255 });
+
+                DrawTextEx(font, credits[i].name.c_str(), { rowRect.x + 18, rowRect.y + 7 }, 20, 1.0f, TEXT_WHITE);
+                DrawTextEx(font, credits[i].role.c_str(), { rowRect.x + 18, rowRect.y + 29 }, 14, 1.0f, TEXT_MUTED);
+
+                if (!credits[i].url.empty()) {
+                    Rectangle linkBtn = { rowRect.x + rowRect.width - 128, rowRect.y + 8, 114, 34 };
+                    if (drawButton(font, linkBtn, credits[i].linkLabel, ACCENT_BLUE, 14, mousePos, anyHover)) {
+                        openLinkFast(credits[i].url); // opens link in default browser
+                    }
+                }
+            }
+
+            DrawLine(190, 482, 770, 482, PANEL_BORDER);
+            DrawTextEx(font, "LINKS", { 190, 496 }, 15, 1.0f, TEXT_MUTED);
+
+            if (drawButton(font, { 190, 520, 282, 40 }, "GITHUB REPOSITORY", TILE_GRAY, 16, mousePos, anyHover)) {
+                openLinkFast(PROJECT_REPO_URL);
+            }
+            if (drawButton(font, { 488, 520, 282, 40 }, "BUILT WITH RAYLIB", TILE_GRAY, 16, mousePos, anyHover)) {
+                openLinkFast("https://www.raylib.com/");
+            }
+
+            DrawLine(190, 580, 770, 580, PANEL_BORDER);
+            DrawTextEx(font, "WORDLE  v1.0", { 194, 610 }, 16, 1.0f, TEXT_MUTED);
+
+            if (drawButton(font, { 644, 598, 126, 42 }, "BACK", TILE_GRAY, 18, mousePos, anyHover)) {
+                screen = Screen::LOGIN;
             }
         }
 
