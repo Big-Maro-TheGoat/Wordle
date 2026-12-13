@@ -343,12 +343,6 @@ int AVLTree::getPlayerRank(const string& username) const {
         }   
     }
 
-
-
-
-
     return -1;
 
 }
-
-

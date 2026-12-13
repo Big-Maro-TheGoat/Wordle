@@ -23,13 +23,13 @@ private:
     int hashFunction(const std::string& word) const;
 
 public:
-    // Default prime size gives fast O(1) lookup for 2,000-15,000 word dictionaries
+    // Default prime size gives fast O(1) lookup 
     explicit HashTable(int size = 10007);
 
     // Frees all linked list nodes and the bucket array
     ~HashTable();
 
-    // Prevent shallow copies that cause double-free memory errors
+    // Prevent shallow copies 
     HashTable(const HashTable&) = delete;
     HashTable& operator=(const HashTable&) = delete;
 

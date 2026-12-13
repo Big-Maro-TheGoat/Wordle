@@ -1,9 +1,7 @@
 #include "Trie.h"
 
-
-// ---------------------------------------------------------------------------
 // Construction / destruction
-// ---------------------------------------------------------------------------
+
 
 Trie::Trie() {
     root = new TrieNode();
@@ -24,9 +22,7 @@ void Trie::destroyRecursive(TrieNode* node) {
     delete node;
 }
 
-// ---------------------------------------------------------------------------
 // Insert
-// ---------------------------------------------------------------------------
 
 void Trie::insert(const string& word) {
     TrieNode* curr = root;
@@ -47,9 +43,7 @@ void Trie::insert(const string& word) {
     curr->isEndOfWord = true;
 }
 
-// ---------------------------------------------------------------------------
 // Search (the hint filter)
-// ---------------------------------------------------------------------------
 
 void Trie::searchRecursive(TrieNode* node,int depth,string& currentWord,int letterCounts[ALPHABET_SIZE],const ClueState& clues,vector<string>& results) const {
     if (node == nullptr) return;
@@ -105,10 +99,7 @@ vector<string> Trie::getMatchingWords(const ClueState& clues) const {
     return results;
 }
 
-// ---------------------------------------------------------------------------
 // Clear
-// ---------------------------------------------------------------------------
-
 void Trie::clear() {
     destroyRecursive(root);
     root = new TrieNode();
