@@ -11,7 +11,7 @@
 
 <br />
 
-### [Download & Play (Windows EXE)](https://drive.google.com/file/d/1lt7G3_j6s95gme50KrEfYBqURTjmnwBb/view?usp=sharing)
+### [Download & Play (Windows EXE)](https://github.com/Big-Maro-TheGoat/Wordle/releases/latest)
 
 </div>
 
@@ -29,7 +29,7 @@
 
 ## Play Directly (No Setup Required)
 
-1. Download the ZIP archive from the **[Google Drive link](https://drive.google.com/file/d/1lt7G3_j6s95gme50KrEfYBqURTjmnwBb/view?usp=sharing)**.
+1. Download the ZIP archive from the **[Latest Release](https://github.com/Big-Maro-TheGoat/Wordle/releases/latest)** page.
 2. Extract **all files** into a folder (keep `words.txt` and `icon.png` in the same folder as the `.exe`).
 3. Double-click **`Wordle.exe`** to launch.
 
@@ -78,7 +78,7 @@ Want to explore or modify the code? Clone the repository directly into Visual St
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Big-Maro-TheGoat/Wordle.git
+   git clone [https://github.com/Big-Maro-TheGoat/Wordle.git](https://github.com/Big-Maro-TheGoat/Wordle.git)
    ```
 2. Open the `.sln` file in **Visual Studio**.
 3. Set the top toolbar platform to **`x64`** (`Debug` for development, `Release` for exporting an `.exe`).
@@ -115,4 +115,3 @@ Want to explore or modify the code? Clone the repository directly into Visual St
 | **Nour** | Trie — Word Matching Engine |
 | **Ismail** | Max-Heap — Hint Ranking System |
 | **Ali** | AVL Tree — Live Leaderboard & Rankings |
-
