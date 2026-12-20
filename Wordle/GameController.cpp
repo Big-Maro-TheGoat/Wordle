@@ -202,8 +202,16 @@ void GameController::updateClues(const string& guess, const array<TileColor, WOR
     }
 }
 
+int GameController::calculateHintPenalty(int hintsCount) const {
+    if (hintsCount <= 0) return 0;
+    return hintsCount * HINT_BASE_PENALTY +
+        (hintsCount * (hintsCount - 1) / 2) * HINT_PENALTY_STEP;
+}
+
 int GameController::calculateScore(int attemptsUsed, int hintsCount) const {
-    return max(50, (MAX_ATTEMPTS + 1 - attemptsUsed) * 100 - (hintsCount * 25));
+    int baseScore = (MAX_ATTEMPTS + 1 - attemptsUsed) * 100;
+    int penalty = calculateHintPenalty(hintsCount);
+    return max(MIN_WIN_SCORE, baseScore - penalty);
 }
 
 string GameController::normalizeInput(const string& raw) const {
@@ -387,6 +395,16 @@ const string& GameController::getSecretWord() const {
 
 int GameController::getHintsUsed() const {
     return hintsUsed;
+}
+
+int GameController::getNextHintPenalty() const {
+    if (status != GameStatus::PLAYING) return 0;
+    if (lastHintAttempt == int(board.size())) return 0; // already unlocked on this turn
+    return HINT_BASE_PENALTY + hintsUsed * HINT_PENALTY_STEP;
+}
+
+int GameController::getTotalHintPenalty() const {
+    return calculateHintPenalty(hintsUsed);
 }
 
 int GameController::getLastRoundScore() const {

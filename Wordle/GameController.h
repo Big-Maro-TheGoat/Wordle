@@ -49,6 +49,7 @@ private:
 
     void updateClues(const string& guess,
         const array<TileColor, WORD_LENGTH>& colors);
+    int calculateHintPenalty(int hintsCount) const;
     int calculateScore(int attemptsUsed, int hintsCount) const;
 
 
@@ -93,6 +94,8 @@ public:
     GameStatus getStatus() const;
     const string& getSecretWord() const;
     int getHintsUsed() const;
+    int getNextHintPenalty() const;
+    int getTotalHintPenalty() const;
     int getLastRoundScore() const;
     int getPlayerRank() const;
     vector<PlayerRecord> getTopLeaderboard(int k = TOP_LEADERBOARD_COUNT) const;
