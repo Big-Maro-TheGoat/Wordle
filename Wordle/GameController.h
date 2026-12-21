@@ -42,29 +42,15 @@ private:
 
     void resetRound();
     string pickRandomWord() const;
-    void playRound();
     void handleGuess(const string& guess);
-    void handleHintRequest();
-    void finishRound();
 
     void updateClues(const string& guess,
         const array<TileColor, WORD_LENGTH>& colors);
     int calculateHintPenalty(int hintsCount) const;
     int calculateScore(int attemptsUsed, int hintsCount) const;
 
-
     string normalizeInput(const string& raw) const;
     bool isValidWordFormat(const string& word) const;
-    void promptUsername();
-
-    // for console
-    void clearScreen() const;
-    void drawMainMenu() const;
-    void drawBoard() const;
-    void printColoredTile(char ch, TileColor color) const;
-    void drawHints(const vector<string>& hints) const;
-    void showLeaderboard() const;
-    void showPlayerRank() const;
 
 public:
     GameController(const string& wordsFile = "words.txt",
@@ -77,9 +63,6 @@ public:
 
     // Loads words.txt and leaderboard.txt into all data structures
     bool initialize();
-
-    // Starts the main menu loop until the user exits
-    void run();
 
     // non-blocking GUI actions
     void startNewRound(); // resets board and picks a new word

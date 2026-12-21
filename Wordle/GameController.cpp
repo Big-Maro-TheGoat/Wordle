@@ -4,9 +4,6 @@
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
-#include <iostream>
-#include <chrono>
-#include <thread>//both for sleeping 
 using namespace std;
 
 //constructor
@@ -29,32 +26,6 @@ bool GameController::initialize() {
     if (!loadDictionary()) return false;
     loadLeaderboard();
     return true;
-}
-
-//main menu
-void GameController::run() {
-    promptUsername();
-    bool running = true;
-    string ch;
-    while (running) {
-        drawMainMenu();
-        getline(cin, ch);
-
-        if (ch == "1") playRound();
-        else if (ch == "2") showLeaderboard();
-        else if (ch == "3") showPlayerRank();
-        else if (ch == "4") promptUsername();
-        else if (ch == "5") {
-            saveLeaderboard();
-            cout << "Thank you for playing GOODBYE!!\n";
-            running = false;
-        }
-        else {
-            cout << "WRONG INPUT!\n";
-            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
-        }
-
-    }
 }
 
 bool GameController::loadDictionary() {
@@ -108,33 +79,6 @@ string GameController::pickRandomWord() const {
     return wordList[rand() % wordList.size()];
 }
 
-void GameController::playRound() {
-    resetRound();
-
-    while (status == GameStatus::PLAYING) {
-        clearScreen();
-        drawBoard();
-        cout << "Please Type a 5 Letter Word or Ask For A Hint by typing \"hint\"!\n";
-        string input;
-        getline(cin, input);
-        input = normalizeInput(input);
-        if (input == "hint") {
-            handleHintRequest();
-            continue;
-        }
-        if (!isValidWordFormat(input)) {
-            cout << "INVALID WORD FORMAT!\n";
-            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
-        }
-        else if (!dictionary.contains(input)) {
-            cout << "NOT A WORD!\n";
-            this_thread::sleep_for(chrono::milliseconds(1200)); //pauses screen before clearing
-        }
-        else handleGuess(input);
-    }
-    finishRound();
-}
-
 void GameController::handleGuess(const string& guess) {
     auto colors = dictionary.evaluateGuess(guess, secretWord); //sends to hashmap
     board.emplace_back(guess, colors);//emplace just adds it to the vector without making a temp copy then copying it into the vector.
@@ -148,30 +92,6 @@ void GameController::handleGuess(const string& guess) {
     }
     else if (board.size() >= MAX_ATTEMPTS) status = GameStatus::LOST;
 }
-
-void GameController::handleHintRequest() {
-    auto topHints = requestHints(); // reuses the shared hint logic
-    drawHints(topHints);
-    this_thread::sleep_for(chrono::seconds(3));
-}
-
-void GameController::finishRound() {
-    clearScreen();
-    drawBoard();//incase they win y3ne
-    if (status == GameStatus::WON) {
-        cout << "Your Final Score is: " << lastRoundScore << "\n"; // reads score already saved in handleGuess
-    }
-    else cout << "YOU LOST THE WORD WAS: " << secretWord << "\n";
-
-    int rank = leaderboard.getPlayerRank(currentUsername);
-    if (rank != -1) cout << "YOUR RANK IS: #" << rank << "\n";
-    else cout << "NOT RANKED!\n";
-
-    leaderboard.printTop10();
-    cout << "Press Enter to return..";
-    string x; getline(cin, x);
-}
-
 
 void GameController::updateClues(const string& guess, const array<TileColor, WORD_LENGTH>& colors) {
     //local because on every call we want reval the counts
@@ -230,107 +150,6 @@ bool GameController::isValidWordFormat(const string& word) const {
         if (ch < 'a' || ch > 'z') return false;
     }
     return true;
-}
-
-void GameController::promptUsername() {
-    while (true) {
-        cout << "Enter Username: ";
-        string name;
-        getline(cin, name);
-
-        if (!setUsername(name)) { // reuses the same username validation as GUI
-            cout << "Invalid username. Try again.\n";
-            continue;
-        }
-        break;
-    }
-}
-
-void GameController::clearScreen() const {
-    system("cls");
-}
-
-void GameController::drawMainMenu() const {
-    clearScreen();
-    cout << "=== WORDLE ===\n";
-    cout << "PLAYER: " << currentUsername << "\n\n";
-
-    cout << "1. Play New Game\n";
-    cout << "2. Top 10 Leaderboard\n";
-    cout << "3. Check My Rank\n";
-    cout << "4. Switch Player\n";
-    cout << "5. Save & Exit\n";
-
-    cout << "Enter Your Choice (1-5): ";
-}
-
-void GameController::printColoredTile(char ch, TileColor color) const {
-    char upper = char(toupper(static_cast<unsigned char>(ch))); //toupper btrg3 int
-    //this are windows style commands to make colors appear instead of text
-    if (color == TileColor::GREEN)
-        cout << "\03[1;37;42m " << upper << " \033[0m ";
-
-    else if (color == TileColor::YELLOW)
-        cout << "\03[1;37;43m " << upper << " \033[0m ";
-
-    else if (color == TileColor::GRAY)
-        cout << "\03[1;37;100m " << upper << " \033[0m ";
-
-    else cout << "[   ] ";
-}
-
-void GameController::drawBoard() const {
-    cout << "=== WORDLE ===\n";
-    cout << "HINTS USED: " << hintsUsed << "\n";
-
-    for (int row = 0; row < MAX_ATTEMPTS; row++) {
-        if (row < board.size()) {
-            for (int col = 0; col < WORD_LENGTH; col++) {
-                printColoredTile(board[row].word[col], board[row].colors[col]);
-            }
-        }
-        else {
-            for (int col = 0; col < WORD_LENGTH; col++) {
-                printColoredTile(' ', TileColor::EMPTY);
-            }
-        }
-        cout << "\n";
-    }
-}
-
-void GameController::drawHints(const vector<string>& hints) const {
-    if (hints.empty()) {
-        cout << "No Matching Words!\n";
-        return;
-    }
-    cout << "\nTop Hints:\n";
-
-    for (int i = 0; i < hints.size(); i++) {
-        cout << i + 1 << ". ";
-        for (char ch : hints[i]) {
-            cout << char(toupper(static_cast<unsigned char>(ch)));
-        }
-        cout << "\n";
-    }
-}
-
-void GameController::showLeaderboard() const {
-    clearScreen();
-    leaderboard.printTop10();
-    cout << "Press Enter To Continue...";
-    string x; getline(cin, x);
-}
-
-void GameController::showPlayerRank() const {
-    clearScreen();
-    int rank = leaderboard.getPlayerRank(currentUsername);
-    if (rank != -1) {
-        cout << currentUsername << " is currently ranked #" << rank << " !\n";
-    }
-    else cout << "NOT RANKED!\n";
-
-    cout << "Press Enter To Continue...";
-    string x; getline(cin, x);
 }
 
 // GUI calls this when starting or replaying a match
